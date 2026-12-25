@@ -1,4 +1,4 @@
-import { Home, Dumbbell, TrendingUp, Settings } from 'lucide-react'
+import { Home, Dumbbell, TrendingUp, Settings, Apple, ChefHat } from 'lucide-react'
 import type { Tab } from '../types'
 
 interface TabBarProps {
@@ -10,6 +10,8 @@ interface TabBarProps {
 const tabs: { id: Tab; label: string; Icon: typeof Home }[] = [
   { id: 'home', label: 'Accueil', Icon: Home },
   { id: 'workout', label: 'Séance', Icon: Dumbbell },
+  { id: 'nutrition', label: 'Nutrition', Icon: Apple },
+  { id: 'recipes', label: 'Recettes', Icon: ChefHat },
   { id: 'progress', label: 'Progrès', Icon: TrendingUp },
   { id: 'settings', label: 'Réglages', Icon: Settings },
 ]

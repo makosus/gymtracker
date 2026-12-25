@@ -1,11 +1,19 @@
 import Dexie, { type Table } from 'dexie'
-import type { CompletedSet, Exercise, Program, Session, Settings } from '../types'
+import type {
+  CompletedSet, CustomFood, Exercise, FoodEntry, NutritionSettings, PantryItem,
+  Program, SavedRecipe, Session, Settings,
+} from '../types'
 
 class GymDB extends Dexie {
   exercises!: Table<Exercise, string>
   sessions!: Table<Session, string>
   settings!: Table<Settings, string>
   program!: Table<Program, string>
+  foodLog!: Table<FoodEntry, string>
+  nutrition!: Table<NutritionSettings, string>
+  pantry!: Table<PantryItem, string>
+  savedRecipes!: Table<SavedRecipe, string>
+  customFoods!: Table<CustomFood, string>
 
   constructor() {
     super('gymtracker')
@@ -14,6 +22,14 @@ class GymDB extends Dexie {
       sessions: 'id, startedAt, finishedAt, programDayId',
       settings: 'id',
       program: 'id',
+    })
+    // v2 : nutrition (les anciennes tables sont conservées telles quelles)
+    this.version(2).stores({
+      foodLog: 'id, date, meal, addedAt',
+      nutrition: 'id',
+      pantry: 'ingredientId',
+      savedRecipes: 'id',
+      customFoods: 'id',
     })
   }
 }

@@ -1,3 +1,4 @@
+import type { Table } from 'dexie'
 import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Download, Upload, ChevronRight, Check } from 'lucide-react'
@@ -20,14 +21,19 @@ export default function Settings() {
     await db.settings.update('main', { [key]: value })
   }
 
-  const handleExport = () => {
+  const handleExport = async () => {
     const data = {
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       settings,
       program,
       exercises,
       sessions,
+      foodLog: await db.foodLog.toArray(),
+      nutrition: await db.nutrition.toArray(),
+      pantry: await db.pantry.toArray(),
+      savedRecipes: await db.savedRecipes.toArray(),
+      customFoods: await db.customFoods.toArray(),
     }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
@@ -52,7 +58,8 @@ export default function Settings() {
         setImportError('Fichier invalide.')
         return
       }
-      await db.transaction('rw', db.settings, db.program, db.exercises, db.sessions, async () => {
+      const nutritionTables = [db.foodLog, db.nutrition, db.pantry, db.savedRecipes, db.customFoods]
+      await db.transaction('rw', [db.settings, db.program, db.exercises, db.sessions, ...nutritionTables], async () => {
         await db.settings.clear()
         await db.program.clear()
         await db.exercises.clear()
@@ -61,6 +68,13 @@ export default function Settings() {
         await db.program.add(data.program)
         if (data.exercises?.length) await db.exercises.bulkAdd(data.exercises)
         if (data.sessions?.length) await db.sessions.bulkAdd(data.sessions)
+        // Une sauvegarde v1 ne contient pas la nutrition : on garde alors celle de l’appareil.
+        for (const table of nutritionTables) {
+          const rows = data[table.name]
+          if (!Array.isArray(rows)) continue
+          await table.clear()
+          await (table as Table).bulkAdd(rows)
+        }
       })
       setImportError(null)
     } catch {

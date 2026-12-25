@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react'
 import { seedIfEmpty } from './db/seed'
+import { getNutritionSettings } from './lib/nutrition'
 import TabBar from './components/TabBar'
 import Home from './screens/Home'
 import Workout from './screens/Workout'
+import Nutrition from './screens/Nutrition'
+import Recipes from './screens/Recipes'
 import Progress from './screens/Progress'
 import Settings from './screens/Settings'
 import type { Tab } from './types'
@@ -13,7 +16,7 @@ export default function App() {
   const [isReady, setIsReady] = useState(false)
 
   useEffect(() => {
-    seedIfEmpty().then(() => setIsReady(true))
+    seedIfEmpty().then(getNutritionSettings).then(() => setIsReady(true))
   }, [])
 
   const handleStartWorkout = (sessionId: string) => {
@@ -45,6 +48,12 @@ export default function App() {
         </div>
         <div className={activeTab === 'workout' ? 'h-full' : 'hidden h-full'}>
           <Workout sessionId={activeSessionId} onFinish={handleFinishWorkout} onStart={handleStartWorkout} />
+        </div>
+        <div className={activeTab === 'nutrition' ? 'h-full' : 'hidden h-full'}>
+          <Nutrition />
+        </div>
+        <div className={activeTab === 'recipes' ? 'h-full' : 'hidden h-full'}>
+          <Recipes />
         </div>
         <div className={activeTab === 'progress' ? 'h-full' : 'hidden h-full'}>
           <Progress />
