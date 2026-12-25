@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronLeft, ChevronRight, Plus, Trash2, Target, Copy } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Trash2, Target, Copy, Camera } from 'lucide-react'
 import { db } from '../db'
 import MacroRing from '../components/MacroRing'
 import NutrientPanel from '../components/NutrientPanel'
 import FoodSearchSheet from '../components/FoodSearchSheet'
+import PhotoMealSheet from '../components/PhotoMealSheet'
 import GoalsEditor from '../components/GoalsEditor'
 import { IDX, fmt } from '../data/nutrients'
 import {
@@ -14,10 +15,17 @@ import type { MealId, NutritionSettings } from '../types'
 
 const FALLBACK: NutritionSettings = { id: 'main', profile: DEFAULT_PROFILE, ...computeGoals(DEFAULT_PROFILE) }
 
+/** Repas proposé d'office selon l'heure. */
+const mealNow = (): MealId => {
+  const h = new Date().getHours()
+  return h < 11 ? 'breakfast' : h < 15 ? 'lunch' : h < 18 ? 'snack' : 'dinner'
+}
+
 export default function Nutrition() {
   const [date, setDate] = useState(dateKey())
   const [meal, setMeal] = useState<MealId>('lunch')
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [photoOpen, setPhotoOpen] = useState(false)
   const [goalsOpen, setGoalsOpen] = useState(false)
 
   const settings = useLiveQuery(() => db.nutrition.get('main'), [], FALLBACK)
@@ -33,6 +41,8 @@ export default function Nutrition() {
   const isToday = date === dateKey()
 
   const openAdd = (m: MealId) => { setMeal(m); setSheetOpen(true) }
+
+  const openPhoto = () => { setMeal(mealNow()); setPhotoOpen(true) }
 
   const copyYesterday = async () => {
     const prev = await db.foodLog.where('date').equals(shiftDate(date, -1)).toArray()
@@ -67,6 +77,12 @@ export default function Nutrition() {
           carbs={totals[IDX.carbs]} carbsGoal={s.carbs}
           fat={totals[IDX.fat]} fatGoal={s.fat}
         />
+      </div>
+
+      <div className="px-4 mt-3">
+        <button onClick={openPhoto} className="btn-primary w-full h-14 text-base flex items-center justify-center gap-2.5">
+          <Camera size={20} /> Photographier mon repas
+        </button>
       </div>
 
       {/* Repas */}
@@ -162,6 +178,7 @@ export default function Nutrition() {
       </p>
 
       <FoodSearchSheet open={sheetOpen} date={date} meal={meal} onMealChange={setMeal} onClose={() => setSheetOpen(false)} />
+      <PhotoMealSheet open={photoOpen} date={date} meal={meal} onMealChange={setMeal} onClose={() => setPhotoOpen(false)} />
       <GoalsEditor open={goalsOpen} settings={s} onClose={() => setGoalsOpen(false)} />
     </div>
   )

@@ -5,6 +5,8 @@ import { Download, Upload, ChevronRight, Check } from 'lucide-react'
 import { AnimatePresence } from 'framer-motion'
 import { db } from '../db/index'
 import ProgramEditor from '../components/ProgramEditor'
+import ApiKeyForm from '../components/ApiKeyForm'
+import { clearApiKey, useHasApiKey } from '../lib/photoAi'
 import type { Settings as SettingsType } from '../types'
 
 export default function Settings() {
@@ -14,6 +16,8 @@ export default function Settings() {
   const sessions = useLiveQuery(() => db.sessions.toArray(), [], [])
 
   const [editorOpen, setEditorOpen] = useState(false)
+  const hasKey = useHasApiKey()
+  const [keyOpen, setKeyOpen] = useState(false)
   const [exportDone, setExportDone] = useState(false)
   const [importError, setImportError] = useState<string | null>(null)
 
@@ -208,6 +212,29 @@ export default function Settings() {
               ))}
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Analyse des photos */}
+      <section>
+        <h2 className="text-muted text-xs font-display font-semibold uppercase tracking-wide mb-2">Photos de repas</h2>
+        <div className="card p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-display font-medium text-snow text-sm">Clé API Claude</p>
+              <p className="text-muted text-xs font-body mt-0.5">{hasKey ? 'Enregistrée sur cet appareil' : 'Nécessaire pour analyser tes photos'}</p>
+            </div>
+            {hasKey ? (
+              <button onClick={() => { clearApiKey(); setKeyOpen(false) }} className="h-9 px-3 rounded-full border border-gym-border text-[13px] text-alert active:bg-surface-raised">Supprimer</button>
+            ) : (
+              <button onClick={() => setKeyOpen(o => !o)} aria-expanded={keyOpen} className="h-9 px-3 rounded-full border border-gym-border text-[13px] text-snow active:bg-surface-raised">{keyOpen ? 'Fermer' : 'Ajouter'}</button>
+            )}
+          </div>
+          {keyOpen && !hasKey && (
+            <div className="mt-4 pt-4 border-t border-gym-border">
+              <ApiKeyForm onSaved={() => { setKeyOpen(false) }} />
+            </div>
+          )}
         </div>
       </section>
 
