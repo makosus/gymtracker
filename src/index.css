@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    height: 100%;
+    background-color: #09090E;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    height: 100%;
+    background-color: #09090E;
+    color: #F0F0FF;
+    font-family: 'Inter', sans-serif;
+    overscroll-behavior: none;
+  }
+
+  #root {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  * {
+    -webkit-tap-highlight-color: transparent;
+    box-sizing: border-box;
+  }
+
+  ::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+  }
+}
+
+@layer utilities {
+  .font-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .safe-top {
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .pb-safe {
+    padding-bottom: calc(env(safe-area-inset-bottom) + 4rem);
+  }
+
+  .text-gradient-charge {
+    background: linear-gradient(135deg, #39FF14, #22C55E);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .charge-glow {
+    box-shadow: 0 0 16px rgba(57, 255, 20, 0.3);
+  }
+
+  .card {
+    @apply bg-surface border border-gym-border rounded-2xl;
+  }
+
+  .btn-primary {
+    @apply bg-charge text-void font-display font-semibold rounded-2xl
+           active:scale-95 transition-transform touch-none select-none
+           flex items-center justify-center gap-2;
+  }
+
+  .btn-ghost {
+    @apply text-muted font-display font-medium rounded-xl
+           active:bg-surface-raised transition-colors
+           flex items-center justify-center gap-2;
+  }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
